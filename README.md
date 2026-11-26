@@ -5,8 +5,12 @@
 **当前是需求分析与架构设计阶段，尚未编写业务代码；不能启动服务。** 本文中的后续目录和启动约定均为计划，不代表功能已经实现或验证。
 
 - [需求、原文核对与追踪矩阵](docs/REQUIREMENTS.md)
+- [架构、数据表、API、状态机与设计取舍](docs/DESIGN.md)
 - [开发阶段与验收门槛](docs/DEVELOPMENT_PLAN.md)
+- [确定性测试与验收矩阵](docs/TEST_PLAN.md)
+- [设计阶段答辩学习资料](docs/interview/00-requirements-and-design.md)
 - [初始环境检查](docs/ENVIRONMENT.md)
+- [真实验证记录](docs/VALIDATION_LOG.md)
 
 技术路线：Python 3.12、FastAPI、PostgreSQL、SQLAlchemy 2.0、Alembic、asyncio 数据库任务队列、OpenAI 兼容 SDK、Pytest + HTTPX、Docker Compose、本地磁盘存储。
 

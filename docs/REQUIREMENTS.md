@@ -38,7 +38,7 @@
 | P-12 | 1 | 一条录音和一个处理任务，立即返回 `recording_id`、`task_id`、`status: pending`，不等处理完成 | `app/services/recordings.py`、数据库事务 | T01、T07 |
 | P-13 | 1 | `pending → transcribing → summarizing → done`，各环节可失败进入 `failed` | `app/worker/pipeline.py`、`app/worker/queue.py` | T08～T15 |
 | P-14 | 2 | Mock ASR 随机耗时 5～15 秒，约 20% 失败；成功返回固定或随机 transcript；不强求真实 ASR | `app/providers/asr.py`，异步等待、注入随机源与时钟 | T10、T11 |
-| P-15 | 2 | 真实 LLM 将 transcript 转为 `summary: str`、`key_points: list[str]`、`todos: list[str]` | `app/providers/llm.py`、严格结果 Schema | T09、T12～T15、T41 |
+| P-15 | 2 | 真实 LLM 将 transcript 转为一句话 `summary: str`、`key_points: list[str]`、`todos: list[str]` | `app/providers/llm.py`、严格结果 Schema | T09、T12～T15、T41 |
 | P-16 | 2 | 可用免费/低成本渠道或本地 Ollama；确实无法取得 Key 可 Mock，但 README 说明且降低得分 | 默认真实 OpenAI 兼容服务；测试可替换；不提供运行失败后的假摘要 | T41；用户要求比原文的容许降级更严格 |
 | P-17 | 2 | 处理 LLM 超时、格式不符和无法解析 JSON | `app/providers/llm.py`、错误分类、持久化失败 | T12～T15 |
 | P-18 | 2 | 异步机制不限，但 README 必须说明选型及重启后未完成任务的行为 | 数据库队列、独立 Worker；P0 先明确基线恢复局限，S5 实现完整恢复 | T32～T36；不能在 P0 阶段宣称已支持恢复 |
@@ -107,4 +107,4 @@
 
 ## 5. 测试编号索引
 
-测试编号、断言、环境与确定性方法由 `docs/TEST_PLAN.md` 在设计阶段建立。上表中的代码路径为计划路径；实现后应核对实际文件与函数再填写源码证据。当前所有业务测试均未执行。
+测试编号、断言、环境与确定性方法见 [TEST_PLAN](TEST_PLAN.md)。上表中的代码路径为计划路径；实现后应核对实际文件与函数再填写源码证据。当前所有业务测试均未执行。
