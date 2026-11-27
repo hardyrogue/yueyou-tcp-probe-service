@@ -68,7 +68,7 @@ java -jar target/tcp-probe-service.jar --demo-tcp 9001
 
 ## API
 
-可直接使用 [api/probes.http](api/probes.http)，IntelliJ HTTP Client会自动保存taskId；其他客户端可手动填入POST返回的ID。
+可直接使用 [api/probes.http](api/probes.http)，默认目标为Compose的tcp-demo；本地Jar演示改targetHost为localhost。IntelliJ HTTP Client会自动保存taskId，其他客户端可手动填入POST返回的ID。
 
 | 接口 | 行为 |
 | --- | --- |

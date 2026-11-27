@@ -1,6 +1,6 @@
-### IntelliJ IDEA HTTP Client. Local demo: localhost; Compose demo: tcp-demo.
+### IntelliJ IDEA HTTP Client. Defaults match Compose demo; use localhost for the local Jar demo.
 @baseUrl = http://localhost:8080
-@targetHost = localhost
+@targetHost = tcp-demo
 
 ### Database and Worker readiness
 GET {{baseUrl}}/health
