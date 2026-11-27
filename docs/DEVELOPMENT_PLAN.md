@@ -1,13 +1,13 @@
 # TCP探测服务：开发计划
 
-TCP-Java-v1，2026-11-27。新题替换旧录音题，语言按最新要求改为Java；旧S0/S1仅为历史。本轮只完成N0需求分析和设计；尚未开始业务代码。
+TCP-Java-v1，2026-11-27。用户已授权开始开发；旧S0/S1仅为历史。N1初始化已通过，继续N2真实TCP核心开发。
 
 ## 1. 分阶段交付
 
 | 阶段 | 工作与产出 | 独立验收 | 计划提交主题 | 状态 |
 | --- | --- | --- | --- | --- |
 | N0 重新分析与设计 | 新PDF全文/页面核对，需求差异、Java架构/接口/表/状态、测试规格、设计学习资料 | 全14项原文与12项通用约束入表；30条测试规格；无旧业务混入当前计划 | `docs: rebase assignment on Java TCP probe service` | 已完成文档检查，提交见Git日志 |
-| N1 项目初始化 | JDK17/Maven/Wrapper、pom固定版本、Spring Boot配置/健康检查、H2/Flyway、生命周期骨架 | Maven编译/测试入口、空库migrate/重复validate、启动/关闭；第二JVM明确拒绝 | `chore: bootstrap Java TCP probe service and persistence` | 未开始 |
+| N1 项目初始化 | JDK17/Maven/Wrapper、pom固定版本、Spring Boot配置/健康检查、H2/Flyway、生命周期骨架 | Maven编译/测试入口、空库migrate/重复validate、启动/关闭；第二JVM明确拒绝 | `chore: bootstrap Java TCP probe service and persistence` | 通过，5项测试、verify打包成功 |
 | N2 真实TCP核心 | Bean Validation、自定义host校验、InetAddress地址候选、Socket.connect、DNS/连接预算、错误分类和资源关闭 | TCP-T05～TCP-T07、TCP-T10～TCP-T16；真实本地回环连接与拒绝 | `feat: implement bounded TCP connection probes` | 未开始 |
 | N3 HTTP与后台批量 | POST/GET、H2任务/逐项结果、固定消费者、进度/汇总、线程安全令牌桶和积压控制 | TCP-T01～TCP-T09、TCP-T17～TCP-T25；限流/并发不是仅纸面设计 | `feat: accept batch probe tasks with rate limits` | 未开始 |
 | N4 稳定性与综合验证 | 重启续跑、SmartLifecycle关闭、日志、JDBC事务/并发、JUnit5回归 | TCP-T16、TCP-T25～TCP-T29与全部核心回归；无任务永远running | `test: verify probe lifecycle limits and recovery` | 未开始 |
@@ -34,7 +34,7 @@ TCP-Java-v1，2026-11-27。新题替换旧录音题，语言按最新要求改�
 - 第二天：N3 HTTP后台批量、结果、限流与并发，完成核心验收。
 - 第三天：N4异常与重启回归，N5可复现启动、文档和答辩整理。
 
-延期风险优先通过减少额外功能控制：不做前端/用户系统、端口范围自动展开、定时扫描、协议健康检查、分布式Worker、Redis、自动指数重试或复杂监控。Docker暂不可用时先完成本地SQLite流程，不能因此伪报容器验证。
+延期风险优先通过减少额外功能控制：不做前端/用户系统、端口范围自动展开、定时扫描、协议健康检查、分布式Worker、Redis、自动指数重试或复杂监控。Docker暂不可用时先完成本地H2流程，不能因此伪报容器验证。
 
 ## 4. N0实际记录
 

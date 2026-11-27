@@ -51,3 +51,12 @@ S1本地提交在最终暂存检查后执行，实际提交ID以Git日志为准�
 | 业务验证 | 无pom/Java源码/测试 | 30条TCP规格均未执行；无编译/迁移/服务/真实TCP/容器通过记录 |
 
 当前只做需求/设计纠正的本地提交，不修改或删除旧提交。提交ID以实际Git日志为准。
+
+## 2026-11-27 / N1 初始化
+
+- 固定Spring Boot3.5.16、Java17，Maven Wrapper3.3.4使用Maven3.9.11及官方HTTPS下载地址；不携带本机镜像配置。
+- 初次`mvn -Dmaven.repo.local=.m2 -B -ntp test`：3项通过。加入真实HTTP与第二JVM锁验证后`mvnw.cmd -Dmaven.repo.local=.m2 -B -ntp verify`：5项通过、0失败/错误/跳过，Jar打包成功。
+- 真实验证空库迁移、重复validate/migrate不重复建表、DB约束、跨字段配置校验、文件库重开保留数据、第二JVM被H2拒绝、实际HTTP /health返回200。
+- Wrapper下载源修正后再次`mvnw.cmd -version`：3.9.11/JDK17.0.13/UTF-8，退出0。原settings.xml的Repository标签警告属于本机已有配置，未修改用户文件，构建仍通过。
+- 当前还未实现业务API、TCP探测、限流或Worker，不能把本阶段健康检查计作完整服务验收。Docker引擎仍不可用。
+- 学习资料：interview/01-bootstrap-and-persistence.md。下一步N2：真实Socket/DNS/超时/资源清理及确定性测试。
