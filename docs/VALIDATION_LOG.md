@@ -60,3 +60,12 @@ S1本地提交在最终暂存检查后执行，实际提交ID以Git日志为准�
 - Wrapper下载源修正后再次`mvnw.cmd -version`：3.9.11/JDK17.0.13/UTF-8，退出0。原settings.xml的Repository标签警告属于本机已有配置，未修改用户文件，构建仍通过。
 - 当前还未实现业务API、TCP探测、限流或Worker，不能把本阶段健康检查计作完整服务验收。Docker引擎仍不可用。
 - 学习资料：interview/01-bootstrap-and-persistence.md。下一步N2：真实Socket/DNS/超时/资源清理及确定性测试。
+
+## 2026-11-27 / N2 TCP核心
+
+- 实现HostValidator、JDK DNS/Socket提供器、整体预算与单地址预算、多地址去重/尝试、六类结果、Socket关闭和独立有界DNS线程池。
+- 首轮`mvnw.cmd -Dmaven.repo.local=.m2 -B -ntp test`：30项通过（包含5项N1），0失败/错误/跳过。内部错误测试刻意触发RejectedExecutionException并写错误日志，不是构建失败。
+- 补充迟到连接不得越过总预算后，`-Dtest=TcpProbeTest,TcpProbeSmokeTest test`：26项通过，0失败/错误/跳过。
+- 3项独立真实Smoke全部通过：IPv4连接并读取到无业务载荷的EOF、本地拒绝端口、IPv6回环连接；不依赖公网或第三方探测组件。
+- 决策：ConnectException归类connect_error，不依赖本地化文案；剩余不足1ms直接超时；DNS系统解析中断不保证立即终止，线程/排队上限明确保留。
+- 学习资料：interview/02-tcp-probe.md。下一步N3：事务队列、HTTP批量、全局限流和状态汇总。
