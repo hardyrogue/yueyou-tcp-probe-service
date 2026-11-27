@@ -8,9 +8,20 @@ import java.util.function.LongSupplier;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.boot.SpringApplication;
+import com.yueyou.tcpprobe.worker.FatalErrorHandler;
 
 @Configuration
 public class ApplicationConfig {
+    @Bean
+    FatalErrorHandler fatalErrorHandler(ConfigurableApplicationContext context) {
+        return cause -> {
+            var thread=new Thread(() -> System.exit(SpringApplication.exit(context,() -> 1)),"probe-fatal-shutdown");
+            thread.start();
+        };
+    }
+
     @Bean
     Clock clock() { return Clock.systemUTC(); }
 

@@ -69,3 +69,11 @@ S1本地提交在最终暂存检查后执行，实际提交ID以Git日志为准�
 - 3项独立真实Smoke全部通过：IPv4连接并读取到无业务载荷的EOF、本地拒绝端口、IPv6回环连接；不依赖公网或第三方探测组件。
 - 决策：ConnectException归类connect_error，不依赖本地化文案；剩余不足1ms直接超时；DNS系统解析中断不保证立即终止，线程/排队上限明确保留。
 - 学习资料：interview/02-tcp-probe.md。下一步N3：事务队列、HTTP批量、全局限流和状态汇总。
+
+## 2026-11-27 / N3 HTTP、队列与限流
+
+- 实现POST/GET、严格JSON/UUID/Bean Validation、统一错误和request_id、持久化批量任务、短事务领取/汇总、10消费者、全局按目标令牌桶、积压控制、健康状态及持久化故障退出边界。
+- `mvnw.cmd -Dmaven.repo.local=.m2 -B -ntp test`：54项通过，0失败/错误/跳过。新增19项API用例、1项真实MVC限流流程、3项令牌桶用例，其余为前阶段回归。
+- 关键证据：Latch阻塞网络时POST已202；100目标可提交、101拒绝；字符串/小数/bool端口等400；重复目标和位置保留；全部超时仍completed、内部错误failed；一次100目标扣完100令牌后429带Retry-After；20线程竞争仅10批可扣成功。
+- 加固了生命周期失败路径：fatal只触发一次，isRunning依据执行器是否终止，避免停止标记让Spring跳过消费者关闭；此路径的专项故障测试在N4进行。
+- 学习资料：interview/03-http-batch-and-limits.md。下一步N4：跨批次全局并发、容量竞争、重启恢复、数据库异常和关闭专项。

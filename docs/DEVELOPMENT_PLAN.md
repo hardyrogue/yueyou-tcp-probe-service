@@ -9,7 +9,7 @@ TCP-Java-v1，2026-11-27。用户已授权开始开发；旧S0/S1仅为历史。
 | N0 重新分析与设计 | 新PDF全文/页面核对，需求差异、Java架构/接口/表/状态、测试规格、设计学习资料 | 全14项原文与12项通用约束入表；30条测试规格；无旧业务混入当前计划 | `docs: rebase assignment on Java TCP probe service` | 已完成文档检查，提交见Git日志 |
 | N1 项目初始化 | JDK17/Maven/Wrapper、pom固定版本、Spring Boot配置/健康检查、H2/Flyway、生命周期骨架 | Maven编译/测试入口、空库migrate/重复validate、启动/关闭；第二JVM明确拒绝 | `chore: bootstrap Java TCP probe service and persistence` | 通过，5项测试、verify打包成功 |
 | N2 真实TCP核心 | Bean Validation、自定义host校验、InetAddress地址候选、Socket.connect、DNS/连接预算、错误分类和资源关闭 | TCP-T05～TCP-T07、TCP-T10～TCP-T16；真实本地回环连接与拒绝 | `feat: implement bounded TCP connection probes` | 核心已实现，26项核心/Smoke测试通过；HTTP字段验证在N3继续 |
-| N3 HTTP与后台批量 | POST/GET、H2任务/逐项结果、固定消费者、进度/汇总、线程安全令牌桶和积压控制 | TCP-T01～TCP-T09、TCP-T17～TCP-T25；限流/并发不是仅纸面设计 | `feat: accept batch probe tasks with rate limits` | 未开始 |
+| N3 HTTP与后台批量 | POST/GET、H2任务/逐项结果、固定消费者、进度/汇总、线程安全令牌桶和积压控制 | TCP-T01～TCP-T09、TCP-T17～TCP-T25；限流/并发不是仅纸面设计 | `feat: accept batch probe tasks with rate limits` | 已实现；54项全量测试通过，执行并发/恢复专项继续N4 |
 | N4 稳定性与综合验证 | 重启续跑、SmartLifecycle关闭、日志、JDBC事务/并发、JUnit5回归 | TCP-T16、TCP-T25～TCP-T29与全部核心回归；无任务永远running | `test: verify probe lifecycle limits and recovery` | 未开始 |
 | N5 文档与交付 | README实际运行步骤、Dockerfile/Compose、离线演示目标、.http、模块资料与INTERVIEW_GUIDE | TCP-T30；干净环境迁移/启动/接口/真实TCP/批量/限流；逐项交付核查 | `docs: finalize reproducible TCP probe delivery` | 未开始 |
 
