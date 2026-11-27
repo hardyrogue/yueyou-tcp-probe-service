@@ -1,6 +1,6 @@
 # 验证记录
 
-只记录实际执行。当前业务基线为TCP-Java-v1；2026-11-26的所有记录属于已撤换的录音题历史，不是当前需求或TCP功能通过证据。业务验收尚未开始。
+只记录实际执行。当前基线为TCP-Java-v1，最终验收见N5；前面各段按当时状态保留，2026-11-26的录音题记录不是当前TCP业务证据。
 
 ## 2026-11-26 / S0 需求分析
 
@@ -87,3 +87,28 @@ S1本地提交在最终暂存检查后执行，实际提交ID以Git日志为准�
 - 恢复日志在提交后记录task_id；工作线程MDC在finally清理；停止与数据源关闭边界已测试。关闭预算设40秒以覆盖网络/事务等待，不对DB线程shutdownNow。
 - 已以隐藏方式启动本机Docker Desktop，docker info实际返回服务端29.8.2；未安装额外软件。下一步N5可执行容器构建验收。
 - 学习资料：interview/04-concurrency-and-recovery.md。下一步N5：Jar真实HTTP端到端、Docker/Compose、调试文件与完整README/答辩总指南。
+
+## 2026-11-27 / N5 最终交付验收
+
+### 构建和自动化
+
+- 新增独立Jar验收夹具初次编译失败：变量java遮蔽包名，改名javaExecutable后继续；未将失败轮计为通过。
+- 最终Windows命令：`mvnw.cmd -Dmaven.repo.local=.m2 -B -ntp verify`，72项Surefire + 2项Failsafe（DeliveryAcceptanceIT）通过，总74项，0失败/错误/跳过。
+- `docker compose config --quiet`通过；`docker compose build app`从源码构建，构建内在Linux执行同样verify：72+2共74项通过，0失败/错误/跳过。最终本地镜像tcp-probe-service:local，未推送镜像仓库。
+- 独立Jar实际启动HTTP，完成真实Socket、单个/99目标批量、429+Retry-After、旧结果持久重开、running/pending检查点恢复后真实连接、非法配置非零退出及健康检查CLI。IPv4/IPv6/拒绝端口3项真实Smoke均通过。
+- 精确运行依赖从Jar确认：Spring JDBC6.2.19、Flyway11.7.2、H22.3.232。所有业务运行Java17，不需要Python或外部API Key。
+
+### 容器运行
+
+- 先核对无同名已有项目，在独立tcp-probe-acceptance项目、18080端口启动app和tcp-demo（本次测试临时将恢复速率设0.001，便于稳定验证限流）。
+- 真实HTTP混合批次结果为reachable/connect_error；98目标批量全部reachable，合计100目标耗完令牌，下一目标429并带Retry-After；非法端口400、缺失任务404，request_id与响应头一致。
+- 重启app后用原task_id读取，两批100条完成结果均保留；容器健康检查为healthy。日志确认worker_stopped先于Hikari Shutdown initiated。
+- 实际执行`scripts/smoke.ps1 -BaseUrl http://localhost:18080 -TargetHost tcp-demo -TargetPort 9001`成功，得到completed/reachable。
+- 核对测试卷标签归属后，只删除本次的tcp-probe-acceptance容器/合成测试卷。默认tcp-probe项目用正常10目标/秒配置启动在8080，命名卷保留供用户使用。
+
+### 文件与边界
+
+- 交付README、Dockerfile/Compose、.env.example、Maven Wrapper/pom、Flyway、api/probes.http、PowerShell Smoke、模块00～05十项学习资料、INTERVIEW_GUIDE和需求-测试追踪。
+- 无前端、注册/鉴权、第三方探测SDK或公网部署；不声称分布式限流、恰好一次执行或未测量的性能指标。单JVM、DNS取消、重启满桶与历史清理边界已写README。
+- 远程Git推送/公开建仓未授权、未执行；仓库链接是外部待授权项，不能标为已提交。
+- 最终文档检查通过：相对链接、Y14/G12/TCP-T30编号、6份模块各10节、交付文件及Surefire/Failsafe XML统计一致；git diff --check通过。Mermaid交付为可渲染源码，未另行宣称导出图片视觉验收。

@@ -1,8 +1,16 @@
 # 环境检查
 
-## 当前基线：2026-11-27 / TCP-Java-v1
+## 当前交付验证：2026-11-27 / TCP-Java-v1
 
-以新试题和用户“用java语言”为准；以下当前检查已重新执行，旧Python/录音段落只保留历史。尚未创建pom、Java源码、迁移或测试。
+Java17.0.13、Maven Wrapper3.9.11、Spring Boot3.5.16已真实构建。Jar实际依赖为H22.3.232、Flyway11.7.2、Spring JDBC6.2.19。Windows与Linux各通过72项Surefire测试和2项Failsafe独立Jar测试，均0失败/错误/跳过。
+
+Docker Desktop已启动，引擎29.8.2、Compose5.5.1。已从源码构建镜像，并用独立验收项目验证HTTP/TCP、100目标计费、429及卷数据重启保留；只清理了本次创建的验收容器/卷，默认tcp-probe项目及演示服务保留在8080。
+
+无需LLM Key或外部数据库。依赖和Docker缓存不入库；本机Maven settings原有Repository标签警告未修改，未影响构建，Wrapper交付地址为官方HTTPS。原先PATH javapath的问题通过正确JAVA_HOME路径运行规避，未改系统环境。详细命令/失败修复/结果见VALIDATION_LOG。
+
+## 初始检查历史：2026-11-27 / N0
+
+以下描述N0时的事实；当时尚无源码和项目依赖，后续已开发和验证。旧Python/录音段落也只保留历史，不作为当前选型或未完成事项。
 
 | 项目 | 当前实际观察 |
 | --- | --- |

@@ -1,0 +1,37 @@
+### IntelliJ IDEA HTTP Client. Local demo: localhost; Compose demo: tcp-demo.
+@baseUrl = http://localhost:8080
+@targetHost = localhost
+
+### Database and Worker readiness
+GET {{baseUrl}}/health
+
+### Submit one target; capture taskId for the query below
+POST {{baseUrl}}/v1/probe-tasks
+Content-Type: application/json
+
+{"targets":[{"host":"{{targetHost}}","port":9001}],"timeout_ms":3000}
+
+> {% client.global.set("taskId", response.body.task_id); %}
+
+### Poll until completed / failed
+GET {{baseUrl}}/v1/probe-tasks/{{taskId}}
+
+### Mixed batch: listening demo and a normally closed port
+POST {{baseUrl}}/v1/probe-tasks
+Content-Type: application/json
+
+{"targets":[{"host":"{{targetHost}}","port":9001},{"host":"{{targetHost}}","port":1},{"host":"{{targetHost}}","port":9001}]}
+
+> {% client.global.set("taskId", response.body.task_id); %}
+
+### Invalid input -> 400, no partial task
+POST {{baseUrl}}/v1/probe-tasks
+Content-Type: application/json
+
+{"targets":[{"host":"localhost","port":0}]}
+
+### Missing task -> 404
+GET {{baseUrl}}/v1/probe-tasks/00000000-0000-0000-0000-000000000000
+
+### Rate-limit demonstration: set RATE_REFILL_PER_SECOND=0.001 at startup,
+### then submit enough targets to spend 100 tokens. Later POST returns 429 + Retry-After.

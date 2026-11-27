@@ -1,6 +1,6 @@
 # 模块00：Java TCP探测的需求与设计
 
-TCP-Java-v1。真实产出是当前需求/架构/计划/测试规格；**Java业务源码尚未创建**，下文方案均为待实现，不是已有功能或测试证明。
+TCP-Java-v1。N0最初建立需求/设计，现已随实际实现更新。业务源码和各阶段测试已存在；具体运行证据见VALIDATION_LOG，模块01～05讲解真实实现。
 
 ## 1. 解决什么问题
 
@@ -18,11 +18,11 @@ Spring MVC校验JSON目标数组；准入服务按目标数检查令牌和积压
 
 真实存在的依据是 [需求](../REQUIREMENTS.md)、[设计](../DESIGN.md)、[测试规格](../TEST_PLAN.md)、[计划](../DEVELOPMENT_PLAN.md)和[变更](../REQUIREMENTS_CHANGE.md)。
 
-拟定的ProbeTaskController、ProbeTaskService、TcpProbe、TokenBucket和ProbeWorker目前都不存在，不能给它们编造真实函数或源码行号。各模块完成后必须更新对应文档，引用实际类、方法、事务和测试。
+实际源码在src/main/java/com/yueyou/tcpprobe：ProbeTaskController.submit/find、ProbeTaskService.submit、TcpProbe.probe、TokenBucket.consume和ProbeWorker.start/consume/stop。数据库事务在ProbeTaskRepository，SQL在src/main/resources/db/migration。详细方法导读见INTERVIEW_GUIDE。
 
 ## 4. 关键方案逐步解析
 
-当前没有代码可逐行解析，先说明后续必须落实的步骤：
+结合当前代码理解以下执行边界：
 
 1. HTTP线程只校验和持久化，不执行Socket.connect，否则批量超时会占满请求线程。
 2. 一条批量任务与多条目标结果分表，position保证输出不受执行完成顺序影响。
@@ -32,7 +32,7 @@ Spring MVC校验JSON目标数组；准入服务按目标数检查令牌和积压
 6. try-with-resources关闭每次候选连接；关闭Socket解除在途连接，不用粗暴中断数据库IO线程。
 7. 父任务行先锁，再改子项和汇总，避免并发最后两项结束后漏写父终态。
 
-实现后本节要增加真实代码片段的逐步解释，不能只保留概念描述。
+具体代码步骤由各模块文档逐步解析；测试中用屏障、文件数据库和独立进程分别验证这些边界。
 
 ## 5. 后端基础知识
 
@@ -48,7 +48,7 @@ Spring MVC校验JSON目标数组；准入服务按目标数检查令牌和积压
 
 Java17在本机可用，Spring Boot减少HTTP/配置重复工作；JdbcTemplate显式SQL便于读懂事务；H2文件库让拉取后不需要另装数据库，Flyway保证表结构可复现。固定10个消费者配合数据库队列与简单令牌桶，足够本题而无需Redis/Celery、微服务或Netty。
 
-这些是设计理由，尚无性能数据、覆盖率或业务运行结果。不能以此声称完成了高并发优化或生产级可用性。
+这些是实际选型理由；已有功能测试和运行证据，尚无性能基准或量化覆盖率，不能声称高并发优化或生产级可用性指标。
 
 ## 7. 替代方案与取舍
 
@@ -87,7 +87,7 @@ DNS使用独立小型有界线程池，消费者不能等自己所在已满线�
 
 **问：文档中的类都已实现吗？**
 
-答：当前没有Java源码；这些是拟定职责。后续答辩材料必须补真实类/方法和测试证据，不能把设计当成果。
+答：上述类已真实实现；可按本节源码路径和模块01～05阅读，并对照测试。是否通过运行验收仍看VALIDATION_LOG，不能只拿设计图证明。
 
 ## 10. 模拟深入追问
 
@@ -111,4 +111,4 @@ DNS使用独立小型有界线程池，消费者不能等自己所在已满线�
 
 答：当前不承诺。H2文件模式只允许一个JVM，令牌桶也在本进程。若未来需要多实例，应重新设计共享存储、全局限流和领取恢复，而不是只加副本数。
 
-后续配置/迁移、探测核心、HTTP批量、限流并发、恢复交付各模块都按上述十节补充真实代码。最终N5生成docs/INTERVIEW_GUIDE.md，当前不提前编造不存在的完整调用链。
+配置/迁移、探测、批量限流、并发恢复、交付测试的模块01～05均按十项结构说明；docs/INTERVIEW_GUIDE.md汇总当前完整调用链，不描述未实现技术。

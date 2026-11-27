@@ -136,6 +136,31 @@ class ProbeTaskApiTest {
         } finally { state.start(); }
     }
 
+    @ParameterizedTest @ValueSource(ints={1,65535})
+    void validPortBoundariesAreAccepted(int port) throws Exception {
+        String id=submit("{\"targets\":[{\"host\":\"localhost\",\"port\":"+port+"}]}");
+        assertThat(finished(id).at("/results/0/port").asInt()).isEqualTo(port);
+    }
+
+    @ParameterizedTest @ValueSource(ints={100,10000})
+    void validTimeoutBoundariesArePreserved(int timeout) throws Exception {
+        String id=submit("{\"targets\":[{\"host\":\"localhost\",\"port\":80}],\"timeout_ms\":"+timeout+"}");
+        assertThat(finished(id).path("timeout_ms").asInt()).isEqualTo(timeout);
+    }
+
+    @Test
+    void oneUnexpectedTargetFailureDoesNotStopItsBatch() throws Exception {
+        when(probe.probe(anyString(),anyInt(),anyInt())).thenAnswer(call -> {
+            if ((int)call.getArgument(1)==9002) throw new IllegalStateException("deliberate target failure");
+            return success();
+        });
+        JsonNode task=finished(submit("{\"targets\":[{\"host\":\"localhost\",\"port\":9001},{\"host\":\"localhost\",\"port\":9002},{\"host\":\"localhost\",\"port\":9003}]}"));
+        assertThat(task.path("status").asText()).isEqualTo("failed");
+        assertThat(task.path("completed_count").asInt()).isEqualTo(3);
+        assertThat(task.path("reachable_count").asInt()).isEqualTo(2);
+        assertThat(task.path("internal_error_count").asInt()).isEqualTo(1);
+    }
+
     private JsonNode finished(String id) throws Exception {
         await().atMost(Duration.ofSeconds(15)).until(() -> repository.find(UUID.fromString(id)).orElseThrow().finishedAt()!=null);
         return json.readTree(http.perform(get("/v1/probe-tasks/"+id)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());

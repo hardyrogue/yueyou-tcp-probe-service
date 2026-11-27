@@ -1,0 +1,42 @@
+name: tcp-probe
+
+x-application: &application
+  image: tcp-probe-service:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+services:
+  app:
+    <<: *application
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
+    environment:
+      SERVER_PORT: 8080
+      DB_FILE: /data/probe
+      MAX_BATCH_SIZE: ${MAX_BATCH_SIZE:-100}
+      PROBE_CONCURRENCY: ${PROBE_CONCURRENCY:-10}
+      DEFAULT_TIMEOUT_MS: ${DEFAULT_TIMEOUT_MS:-3000}
+      MAX_TIMEOUT_MS: ${MAX_TIMEOUT_MS:-10000}
+      PER_ADDRESS_TIMEOUT_MS: ${PER_ADDRESS_TIMEOUT_MS:-1000}
+      RATE_CAPACITY: ${RATE_CAPACITY:-100}
+      RATE_REFILL_PER_SECOND: ${RATE_REFILL_PER_SECOND:-10}
+      MAX_OUTSTANDING_TARGETS: ${MAX_OUTSTANDING_TARGETS:-1000}
+      DNS_THREADS: ${DNS_THREADS:-2}
+      DNS_QUEUE_CAPACITY: ${DNS_QUEUE_CAPACITY:-20}
+      SHUTDOWN_GRACE_SECONDS: ${SHUTDOWN_GRACE_SECONDS:-15}
+    volumes:
+      - probe-data:/data
+    stop_grace_period: 45s
+    restart: unless-stopped
+
+  tcp-demo:
+    <<: *application
+    profiles: [demo]
+    command: ["--demo-tcp", "9001"]
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+volumes:
+  probe-data:

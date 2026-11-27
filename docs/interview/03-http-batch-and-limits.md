@@ -16,6 +16,20 @@ ProbeTaskController.submit先Bean Validation，Service.submit校验动态上限�
 
 consume的synchronized使补充、比较、扣费不可拆开；Service再用准入锁把积压判断与新建串行，避免并发请求一起看见“还有空间”。Repository.create用同一事务插父子；领取和完成都先锁父行，保持一致锁序。完成最后一项时在父锁内聚合，保证并发最后两项不会漏写父终态。
 
+TokenBucket.consume实际核心：
+
+```java
+refill();
+if (tokens >= cost) { tokens-=cost; return 0; }
+return Math.max(1,(long)Math.ceil((cost-tokens)/refillPerSecond));
+```
+
+1. 整个方法持有同一个对象监视器，不只是把tokens声明volatile；volatile无法让“检查再扣除”成为原子操作。
+2. cost是targets.size，因此一次100目标请求与100次单目标都扣100。
+3. refill以单调时间计算补充，上限为capacity，不无限累计空闲额度。
+4. 额度不足立即返回等待秒数，HTTP给429，不占线程sleep等额度。
+5. Service的准入锁还串行数据库积压检查与插入；令牌桶线程安全本身不保证DB容量检查安全。
+
 ## 5. 基础知识
 
 202表示已持久接受，不是测量已完成；0～100个目标的校验与整批提交是不同层次的原子性。线程池并发不等于QPS。参数绑定防SQL注入；CHECK/FK/UNIQUE保护数据库写入；MDC request_id需要finally清理以免HTTP线程复用时串号。

@@ -1,6 +1,6 @@
 # Java TCP连接探测服务设计
 
-TCP-Java-v1，2026-11-27。**这是待实现设计，不是已有源码或运行结果。** 新题只要求HTTP接收任务、后台TCP探测、批量、简单限流和可复现交付；用户另外明确指定Java。需求见 [REQUIREMENTS](REQUIREMENTS.md)，测试见 [TEST_PLAN](TEST_PLAN.md)。
+TCP-Java-v1，2026-11-27。本文与当前源码对齐，记录已实现的设计及取舍；运行结果单独见VALIDATION_LOG。新题要求HTTP接收任务、后台TCP探测、批量、限流和可复现交付，用户指定Java。需求见 [REQUIREMENTS](REQUIREMENTS.md)，测试见 [TEST_PLAN](TEST_PLAN.md)。
 
 ## 1. 技术与范围
 
@@ -17,7 +17,7 @@ TCP-Java-v1，2026-11-27。**这是待实现设计，不是已有源码或运行
 | JUnit5 / Spring Boot Test / Mockito | 业务、HTTP、线程竞争、数据库与真实本地Socket测试；依赖由Boot BOM管理并实际验证 |
 | Dockerfile / Compose | 可复现运行；本地java -jar也必须可运行，不把Docker当唯一前提 |
 
-Spring Boot3.5支持Java17及Maven3.6.3以上。本机JDK17/Maven3.9.11符合主版本门槛，但尚未解析或编译项目。[官方系统要求](https://docs.spring.io/spring-boot/3.5/system-requirements.html)
+Spring Boot3.5支持Java17及Maven3.6.3以上；已用本机JDK17.0.13/Maven3.9.11编译并验证Boot3.5.16，也在Linux镜像中验证同一源码。[官方系统要求](https://docs.spring.io/spring-boot/3.5/system-requirements.html)
 
 H2仅使用本地文件模式，关闭Web Console，不启用AUTO_SERVER或TCP Server。该模式数据库只能由一个JVM打开，第二实例应在启动数据库时失败。支持的是单机、单JVM、一个Spring应用上下文，不宣称分布式或多副本限流。[H2嵌入模式](https://h2database.com/html/features.html)
 
@@ -39,7 +39,7 @@ flowchart LR
     Flyway[Flyway SQL迁移] --> DB
 ```
 
-拟定目录（尚未创建业务代码）：
+当前核心目录：
 
 ```text
 pom.xml / mvnw / mvnw.cmd / .mvn/wrapper/
@@ -59,6 +59,7 @@ src/main/java/com/yueyou/tcpprobe/
   probe/JdkSocketConnector.java         Socket与关闭管理
   worker/ProbeWorker.java               消费、检查点、恢复、启停
   limit/TokenBucket.java                按目标数量扣费
+  tools/LocalTools.java                 离线演示TCP目标与镜像健康检查
 src/main/resources/application.yml
 src/main/resources/db/migration/V1__create_probe_tables.sql
 src/test/java/com/yueyou/tcpprobe/       JUnit5单元/集成/本地TCP Smoke
@@ -261,7 +262,7 @@ SLF4J日志包含request_id、task_id、target_id、position、host/port、生�
 
 Flyway使用db/migration的版本SQL；Boot启动在消费者之前完成迁移，迁移失败不能进入就绪状态。[Flyway的H2支持](https://documentation.red-gate.com/flyway/reference/database-driver-reference/h2)
 
-最终将提供Maven Wrapper构建/测试、java -jar、Docker Compose命令和本地ServerSocket演示目标。Compose仅需应用和可选演示目标，同一镜像可提供演示入口，持久化/data；容器内localhost指容器本身，文档用演示服务名访问目标。**当前pom/源码/镜像都未创建，尚不能按这些预期方式运行。**
+已提供Maven Wrapper、java -jar、Docker Compose和ServerSocket演示入口；Compose使用同一镜像的app与可选tcp-demo，持久化/data。LocalTools在创建Spring上下文前处理--demo-tcp/--check-health模式，不打开H2。容器内localhost指自身，演示目标用tcp-demo。实际运行命令见README，验收结果见VALIDATION_LOG。
 
 ## 9. 设计取舍与限制
 
@@ -278,4 +279,4 @@ Flyway使用db/migration的版本SQL；Boot启动在消费者之前完成迁移�
 | D-09 两张业务表和单JVM恢复 | 防止纯内存任务丢失；不继承录音项目的租约/心跳/自动重试/文件补偿四表设计 |
 | D-10 Java17/Spring Boot/JUnit5为当前主线 | 旧Python、SQLite草稿及旧43项测试不再是当前实现承诺；历史事实单独保留 |
 
-未验证项：Maven依赖解析/编译、Flyway/H2实际版本组合、全部HTTP/线程/数据库逻辑、容器构建、真实TCP Smoke。已知限制：单JVM、本地数据库文件；重启令牌桶重置为满桶；网络结果受探测时点和本机路径影响；DNS取消不是强制终止；记录保留清理策略暂为手工删除独立测试数据，不开发历史管理API。新需求有变化时修改本表及测试，不让答辩资料超出真实实现。
+已实际编译并测试的BOM版本：Spring JDBC6.2.19、H22.3.232、Flyway11.7.2；不将它们的组合泛化为其他数据库兼容结论。已知限制：单JVM、本地文件；重启恢复满桶；网络结果受时点/路径影响；DNS取消不保证强制终止；无历史清理API。测试发现和实际验收见VALIDATION_LOG，不以设计图替代结果。

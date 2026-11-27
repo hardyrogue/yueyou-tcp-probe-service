@@ -16,6 +16,21 @@ HostValidator只检查输入语法；TcpProbe.probe建立单调时间截止点�
 
 deadline用System.nanoTime，不受改系统时间影响；DNS Future只等剩余预算，且用独立有界池。连接用已解析InetAddress，timeout取剩余毫秒与单地址上限的较小者，低于1ms直接结束，避免0意味着无限等待。每个候选使用新的try-with-resources Socket。internal_error的reachable为null，不能冒充网络不可达。
 
+TcpProbe.probe中的实际连接片段：
+
+```java
+long remainingMs = TimeUnit.NANOSECONDS.toMillis(deadline - nanoTime.getAsLong());
+if (remainingMs < 1) return failure(Outcome.TIMEOUT, "CONNECT_TIMEOUT", start);
+int attemptTimeout = (int) Math.min(remainingMs, perAddressTimeoutMs);
+long connectStart = nanoTime.getAsLong();
+```
+
+1. 每个候选重新计算剩余总预算，前一个候选和DNS消耗的时间不会被“重置”。
+2. 向下取整不足1ms时直接返回，不能把0交给JDK。
+3. 单地址上限给后续地址留机会，但总预算仍优先。
+4. connectStart只计成功候选的连接耗时，start计整个测量；两项不是相同指标。
+5. connector成功后还检查deadline，迟到成功不会逃过总预算；每次Socket由提供器关闭，返回结果不带活连接。
+
 ## 5. 基础知识
 
 DNS解析发生在TCP握手之前，Socket.connect的超时不会自动覆盖域名解析；连接被拒绝与超时含义不同；ConnectException的具体错误文字随系统不同，不用英文消息当稳定分类接口。TCP连通不能证明应用健康。

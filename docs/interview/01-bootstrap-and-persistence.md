@@ -6,7 +6,7 @@
 
 ## 2. 执行流程
 
-Maven解析pom固定父版本与BOM，编译Java；SpringApplication启动、绑定并校验ProbeProperties、创建Hikari数据源、执行Flyway迁移，随后提供HTTP健康查询。当前阶段还没有TCP消费者，不能把健康检查当作完整探测链路已就绪。
+Maven解析pom固定父版本与BOM，编译Java；SpringApplication绑定校验配置、创建Hikari数据源并执行Flyway。N1提交时只有数据库健康查询；现有实现还检查Worker就绪，完整探测链路见模块03，不能只凭进程存活判断可用。
 
 ## 3. 真实源码
 
@@ -20,6 +20,19 @@ Maven解析pom固定父版本与BOM，编译Java；SpringApplication启动、绑
 ## 4. 核心步骤解析
 
 `@EnableConfigurationProperties`注册不可变record配置；单字段Bean Validation之后，isConsistent检查默认超时不超过最大值、桶容量不小于最大批量、积压不小于批量等关系。SQL将任务终态与finished_at绑定，将目标completed与outcome/耗时绑定；跨行的父子完成关系仍需后续Service事务保证。
+
+实际配置校验的核心：
+
+```java
+return defaultTimeoutMs <= maxTimeoutMs && perAddressTimeoutMs <= maxTimeoutMs
+        && rateCapacity >= maxBatchSize && maxOutstandingTargets >= maxBatchSize
+        && Double.isFinite(rateRefillPerSecond);
+```
+
+1. 字段上的@Min/@Max先约束单值，但不能表达两个值的关系。
+2. 如果容量小于合法批量，某些合法请求永远不能获得足够令牌，因此要在启动时拒绝。
+3. double的无穷大/NaN不能作为有效补充速率，额外检查有限值。
+4. SQL状态CHECK只保护单行；完成时的跨行统计必须在Repository事务里完成。把这两层混为一谈会遗漏并发问题。
 
 ## 5. 基础知识
 

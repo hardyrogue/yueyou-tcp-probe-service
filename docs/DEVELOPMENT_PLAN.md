@@ -1,6 +1,6 @@
 # TCP探测服务：开发计划
 
-TCP-Java-v1，2026-11-27。用户已授权开始开发；旧S0/S1仅为历史。N1初始化已通过，继续N2真实TCP核心开发。
+TCP-Java-v1，2026-11-27。N1～N5已完成本地实现、Windows/Linux测试和容器验收；阶段提交见Git。远程仓库链接待明确授权；旧S0/S1仅为历史。
 
 ## 1. 分阶段交付
 
@@ -11,7 +11,7 @@ TCP-Java-v1，2026-11-27。用户已授权开始开发；旧S0/S1仅为历史。
 | N2 真实TCP核心 | Bean Validation、自定义host校验、InetAddress地址候选、Socket.connect、DNS/连接预算、错误分类和资源关闭 | TCP-T05～TCP-T07、TCP-T10～TCP-T16；真实本地回环连接与拒绝 | `feat: implement bounded TCP connection probes` | 核心已实现，26项核心/Smoke测试通过；HTTP字段验证在N3继续 |
 | N3 HTTP与后台批量 | POST/GET、H2任务/逐项结果、固定消费者、进度/汇总、线程安全令牌桶和积压控制 | TCP-T01～TCP-T09、TCP-T17～TCP-T25；限流/并发不是仅纸面设计 | `feat: accept batch probe tasks with rate limits` | 已实现；54项全量测试通过，执行并发/恢复专项继续N4 |
 | N4 稳定性与综合验证 | 重启续跑、SmartLifecycle关闭、日志、JDBC事务/并发、JUnit5回归 | TCP-T16、TCP-T25～TCP-T29与全部核心回归；无任务永远running | `test: verify probe lifecycle limits and recovery` | 67项全量测试通过；强杀恢复发现并修复延迟刷盘问题 |
-| N5 文档与交付 | README实际运行步骤、Dockerfile/Compose、离线演示目标、.http、模块资料与INTERVIEW_GUIDE | TCP-T30；干净环境迁移/启动/接口/真实TCP/批量/限流；逐项交付核查 | `docs: finalize reproducible TCP probe delivery` | 未开始 |
+| N5 文档与交付 | README实际运行步骤、Dockerfile/Compose、离线演示目标、.http、模块资料与INTERVIEW_GUIDE | TCP-T30；干净环境迁移/启动/接口/真实TCP/批量/限流；逐项交付核查 | `feat: package reproducible TCP probe delivery` | Windows/Linux各74项通过，Compose运行/重启/Smoke通过 |
 
 每阶段可按真实完成的模块拆提交；基础测试和学习文档随模块编写，不等N4/N5才补。源码不存在时不能在答辩资料中编函数或行号。
 
@@ -38,6 +38,8 @@ TCP-Java-v1，2026-11-27。用户已授权开始开发；旧S0/S1仅为历史。
 
 ## 4. N0实际记录
 
+本节只记录N0当时事实，下面的依赖/Docker/未开发问题已在N1～N5解决；当前成果见验收日志及交付清单。
+
 - 内容：完整核对1页新PDF；明确新题替换旧题；重建需求/测试编号和当前入口文档；原历史保留。
 - 决策：Java17 + Spring Boot；JDK Socket自行探测；Spring JDBC + H2 + Flyway；两个核心API、全局令牌桶按目标扣费、默认10个后台消费者、单JVM两张业务表。
 - 文件：README、REQUIREMENTS、DESIGN、TEST_PLAN、本计划、REQUIREMENTS_CHANGE、设计学习文档；ENVIRONMENT和VALIDATION_LOG追加新记录。
@@ -45,16 +47,16 @@ TCP-Java-v1，2026-11-27。用户已授权开始开发；旧S0/S1仅为历史。
 - 当前问题：JDK17.0.13和Maven3.9.11已确认；Spring等项目依赖尚未解析；Docker引擎不可连接；30条用例均待实现。H2不依赖Docker；不再需要LLM配置。
 - 下一步：N1创建Maven/Wrapper、配置、H2/Flyway与Spring生命周期；不是旧项目的S2。
 
-## 5. 最终交付清单（均待完成）
+## 5. 最终交付清单
 
-- [ ] 完整可执行Java源码，JDK实现TCP探测，无第三方探测组件。
-- [ ] 单目标/批量提交、后台结果查询、逐项错误、进度、限流、并发/积压控制。
-- [ ] pom.xml固定依赖/插件版本，Maven Wrapper，.env.example，Flyway SQL和配置说明。
-- [ ] README：本地/容器启动、验证步骤、API、架构与流程、表结构、取舍、重启和限制、已知问题。
-- [ ] Dockerfile、docker-compose.yml及离线演示TCP目标；无外部Key或数据库依赖。
-- [ ] api/probes.http可直接完成单目标/批量/轮询/错误及限流调试。
-- [ ] JUnit5确定性单元/HTTP/并发/JDBC/重启测试及真实结果。
-- [ ] 真实本地TCP Smoke、空库迁移、实际服务启动和核心e2e；Docker未验收时明确标记。
-- [ ] 每模块十项学习资料、最终docs/INTERVIEW_GUIDE.md，所有源码引用真实有效。
-- [ ] 无.env、数据库/WAL文件、运行日志、虚拟环境或凭据入库；完整真实Git历史。
+- [x] 完整可执行Java源码，JDK实现TCP探测，无第三方探测组件。
+- [x] 单目标/批量提交、后台结果查询、逐项错误、进度、限流、并发/积压控制。
+- [x] pom.xml固定依赖/插件版本，Maven Wrapper，.env.example，Flyway SQL和配置说明。
+- [x] README：本地/容器启动、验证步骤、API、架构与流程、表结构、取舍、重启和限制、已知问题。
+- [x] Dockerfile、docker-compose.yml及离线演示TCP目标；无外部Key或数据库依赖。
+- [x] api/probes.http可直接完成单目标/批量/轮询/错误及限流调试。
+- [x] JUnit5确定性单元/HTTP/并发/JDBC/重启测试及真实结果。
+- [x] 真实本地TCP Smoke、空库迁移、实际服务启动和核心e2e；Docker已实际验收。
+- [x] 每模块十项学习资料、最终docs/INTERVIEW_GUIDE.md，所有源码引用真实有效。
+- [x] 无.env、数据库/WAL文件、运行日志、虚拟环境或凭据入库；完整真实Git历史。
 - [ ] 用户授权后提交Git仓库链接，保证拉取后按README可启动验证。

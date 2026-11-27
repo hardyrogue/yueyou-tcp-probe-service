@@ -16,6 +16,18 @@
 
 恢复先校验目标行数与total一致，更新在同一事务中完成；恢复事件在事务提交后才输出。isRunning依据执行器是否终止，而不是是否允许新任务，避免错误路径关闭开关后Spring跳过stop。fatalTriggered用CAS仅触发一次非零退出。MDC的task_id/target_id在finally清理，避免工作线程复用时串号。
 
+ProbeWorker的实际生命周期判断：
+
+```java
+@Override public boolean isRunning() { return executor!=null && !executor.isTerminated(); }
+```
+
+1. running字段控制消费者是否继续领取，故障/关闭时先变false。
+2. 但在途线程可能还没结束；如果生命周期也直接返回该字段，Spring可能认为已停止而跳过stop。
+3. isTerminated只在执行器关闭且所有任务结束后为true，让Spring仍等待关闭流程。
+4. stop调用shutdown而不是shutdownNow；先等待正常退出，必要时关闭Socket，只对隔离的DNS池请求中断。
+5. 回写失败触发fatal时也必须保留这条路径，否则数据源可能先于消费者销毁。
+
 ## 5. 基础知识
 
 READ COMMITTED加父行锁足够串行同批汇总；条件更新保护状态转换；本地文件数据库锁与JVM内限流是不同层次。Future.cancel是取消请求，不是杀线程；H2文件IO线程不能随意中断。
