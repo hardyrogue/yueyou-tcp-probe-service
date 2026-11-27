@@ -77,3 +77,13 @@ S1本地提交在最终暂存检查后执行，实际提交ID以Git日志为准�
 - 关键证据：Latch阻塞网络时POST已202；100目标可提交、101拒绝；字符串/小数/bool端口等400；重复目标和位置保留；全部超时仍completed、内部错误failed；一次100目标扣完100令牌后429带Retry-After；20线程竞争仅10批可扣成功。
 - 加固了生命周期失败路径：fatal只触发一次，isRunning依据执行器是否终止，避免停止标记让Spring跳过消费者关闭；此路径的专项故障测试在N4进行。
 - 学习资料：interview/03-http-batch-and-limits.md。下一步N4：跨批次全局并发、容量竞争、重启恢复、数据库异常和关闭专项。
+
+## 2026-11-27 / N4 并发、故障与恢复
+
+- 新增真实文件H2的父子回滚/FK/唯一约束、并发末项汇总、跨批次10槽、重启续跑、正常关闭、强杀独立JVM恢复；补充准入容量竞争、确认回滚/未知提交计费、DNS饱和/取消、503/500错误与request_id验证。
+- 首次测试编译失败：stop重载方法引用存在歧义，改为明确void lambda后9项专项通过。扩展全量测试时，Mockito重复配置异常桩造成1项测试错误，修正为doThrow；没有把该轮计为成功。
+- 随后67项中强杀用例失败：任务已提交但新连接找不到记录。核对H2官方WRITE_DELAY文档（默认500ms）后，生产URL及文件故障夹具设WRITE_DELAY=0。没有用sleep等待刷盘来让测试“看起来通过”。
+- 修复后`mvnw.cmd -Dmaven.repo.local=.m2 -B -ntp test`：67项通过，0失败/错误/跳过，包含独立JVM强杀恢复。实际网络仍由独立Smoke验证，恢复夹具的测量结果为明确的测试替身。
+- 恢复日志在提交后记录task_id；工作线程MDC在finally清理；停止与数据源关闭边界已测试。关闭预算设40秒以覆盖网络/事务等待，不对DB线程shutdownNow。
+- 已以隐藏方式启动本机Docker Desktop，docker info实际返回服务端29.8.2；未安装额外软件。下一步N5可执行容器构建验收。
+- 学习资料：interview/04-concurrency-and-recovery.md。下一步N5：Jar真实HTTP端到端、Docker/Compose、调试文件与完整README/答辩总指南。

@@ -22,9 +22,12 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Repository
 public class ProbeTaskRepository {
+    private static final Logger log=LoggerFactory.getLogger(ProbeTaskRepository.class);
     private final JdbcTemplate jdbc;
     private final TransactionTemplate write;
     private final TransactionTemplate read;
@@ -121,19 +124,23 @@ public class ProbeTaskRepository {
     }
 
     public int recover() {
-        return write.execute(tx -> {
+        var recoveredIds=new ArrayList<UUID>();
+        write.executeWithoutResult(tx -> {
             var ids=jdbc.queryForList("SELECT id FROM probe_task WHERE status IN ('pending','running')",UUID.class);
-            int recovered=0;
             for (UUID id:ids) {
                 String status=jdbc.queryForObject("SELECT status FROM probe_task WHERE id=? FOR UPDATE",String.class,id);
+                int expected=jdbc.queryForObject("SELECT total_count FROM probe_task WHERE id=?",Integer.class,id);
+                int actual=jdbc.queryForObject("SELECT COUNT(*) FROM probe_target WHERE task_id=?",Integer.class,id);
+                if (expected!=actual) throw new IllegalStateException("Task target count is inconsistent");
                 int reset=jdbc.update("UPDATE probe_target SET status='pending',started_at=NULL WHERE task_id=? AND status='running'",id);
                 if (status.equals("running")||reset>0) {
-                    jdbc.update("UPDATE probe_task SET recovery_count=recovery_count+1 WHERE id=?",id); recovered++;
+                    jdbc.update("UPDATE probe_task SET recovery_count=recovery_count+1 WHERE id=?",id); recoveredIds.add(id);
                 }
                 if (finishIfComplete(id)==null) jdbc.update("UPDATE probe_task SET status='pending' WHERE id=?",id);
             }
-            return recovered;
         });
+        recoveredIds.forEach(id -> log.info("event=task_recovered task_id={}",id));
+        return recoveredIds.size();
     }
 
     private String finishIfComplete(UUID id) {

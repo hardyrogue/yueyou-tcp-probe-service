@@ -5,7 +5,7 @@ spring:
   application:
     name: tcp-probe-service
   datasource:
-    url: jdbc:h2:file:${DB_FILE:./data/probe};DB_CLOSE_ON_EXIT=FALSE
+    url: jdbc:h2:file:${DB_FILE:./data/probe};DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0
     username: sa
     password: ""
     hikari:
@@ -15,7 +15,7 @@ spring:
     console:
       enabled: false
   lifecycle:
-    timeout-per-shutdown-phase: 20s
+    timeout-per-shutdown-phase: 40s
   jdbc:
     template:
       query-timeout: 3s
@@ -34,4 +34,4 @@ probe:
   shutdown-grace-seconds: ${SHUTDOWN_GRACE_SECONDS:15}
 logging:
   pattern:
-    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} request_id=%X{request_id:-none} %msg%n"
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} request_id=%X{request_id:-none} task_id=%X{task_id:-none} target_id=%X{target_id:-none} %msg%n"

@@ -21,6 +21,8 @@ Spring Boot3.5支持Java17及Maven3.6.3以上。本机JDK17/Maven3.9.11符合主
 
 H2仅使用本地文件模式，关闭Web Console，不启用AUTO_SERVER或TCP Server。该模式数据库只能由一个JVM打开，第二实例应在启动数据库时失败。支持的是单机、单JVM、一个Spring应用上下文，不宣称分布式或多副本限流。[H2嵌入模式](https://h2database.com/html/features.html)
 
+文件URL设置WRITE_DELAY=0。N4的独立JVM强杀测试发现默认延迟刷新可能丢失刚提交的任务，已修改并通过回归；不靠延时睡眠掩盖此窗口。[H2提交与刷新设置](https://h2database.com/html/commands.html#set_write_delay)
+
 不做前端、鉴权、音频/LLM、端口范围展开、定时扫描、协议健康检查、自动指数重试或分布式Worker。Netty/NIO/虚拟线程有使用场景，但10个有界IO工作线程已经足够本题，暂不引入额外模型。
 
 ## 2. 架构与模块

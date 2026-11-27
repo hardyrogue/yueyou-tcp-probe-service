@@ -15,6 +15,7 @@ import com.yueyou.tcpprobe.domain.ProbeResult;
 import com.yueyou.tcpprobe.probe.TcpProbe;
 import com.yueyou.tcpprobe.repository.ProbeTaskRepository;
 import com.yueyou.tcpprobe.worker.FatalErrorHandler;
+import com.yueyou.tcpprobe.worker.RuntimeState;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.Map;
@@ -38,6 +39,7 @@ class ProbeTaskApiTest {
     @Autowired MockMvc http;
     @Autowired ObjectMapper json;
     @Autowired ProbeTaskRepository repository;
+    @Autowired RuntimeState state;
     @MockitoBean TcpProbe probe;
     @MockitoBean FatalErrorHandler fatal;
 
@@ -120,6 +122,18 @@ class ProbeTaskApiTest {
         var result=http.perform(post("/v1/probe-tasks").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isAccepted()).andExpect(jsonPath("$.status").value("pending")).andReturn();
         return json.readTree(result.getResponse().getContentAsString()).path("task_id").asText();
+    }
+
+    @Test
+    void stoppingStateAndRequestCorrelationAreVisible() throws Exception {
+        state.stop();
+        try {
+            http.perform(get("/health")).andExpect(status().isServiceUnavailable());
+            var response=http.perform(post("/v1/probe-tasks").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"targets\":[{\"host\":\"localhost\",\"port\":80}]}"))
+                    .andExpect(status().isServiceUnavailable()).andReturn().getResponse();
+            assertThat(json.readTree(response.getContentAsString()).path("request_id").asText()).isEqualTo(response.getHeader("X-Request-ID"));
+        } finally { state.start(); }
     }
 
     private JsonNode finished(String id) throws Exception {

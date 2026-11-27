@@ -16,6 +16,7 @@ import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
@@ -58,6 +59,8 @@ public class ProbeWorker implements SmartLifecycle {
                 var candidate=repository.claimNext();
                 if (candidate.isEmpty()) { awaitWork(); continue; }
                 var target=candidate.get();
+                if (!running) { repository.requeue(target); continue; }
+                MDC.put("task_id",target.taskId().toString()); MDC.put("target_id",target.targetId().toString());
                 log.info("event=target_claimed task_id={} target_id={} position={} host={} port={}",
                         target.taskId(),target.targetId(),target.position(),target.host(),target.port());
                 ProbeResult result;
@@ -79,6 +82,8 @@ public class ProbeWorker implements SmartLifecycle {
                 log.error("event=worker_persistence_failed",ex);
                 if (fatalTriggered.compareAndSet(false,true)) fatal.fail(ex);
                 return;
+            } finally {
+                MDC.remove("task_id"); MDC.remove("target_id");
             }
         }
     }
