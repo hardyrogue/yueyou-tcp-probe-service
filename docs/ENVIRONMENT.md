@@ -1,4 +1,31 @@
-# 初始环境检查
+# 环境检查
+
+## 当前基线：2026-11-27 / TCP-Java-v1
+
+以新试题和用户“用java语言”为准；以下当前检查已重新执行，旧Python/录音段落只保留历史。尚未创建pom、Java源码、迁移或测试。
+
+| 项目 | 当前实际观察 |
+| --- | --- |
+| 工作区 | 更换试题开始时工作树干净；HEAD为c2b0a62，含两个旧题文档提交，无业务代码 |
+| 新原始文件 | `E:\22621\xwechat_files\wxid_ny47hbx0rtdu22_0436\msg\file\2026-11\悦游-试题.pdf` |
+| 大小/页数 | 352,604字节 / 1页，全文与页面均核对 |
+| SHA-256 | `34f2b3d925ddfe6d9100b97087b56b139b0875782aac093ba5f938e61172f2bb` |
+| Java工具发现 | PATH指向Oracle javapath；JAVA_HOME为`C:\Program Files\Java\jdk-17` |
+| JDK实际验证 | 以JAVA_HOME下绝对路径执行java/javac，均退出0：Java17.0.13 LTS，javac17.0.13 |
+| PATH启动器 | 直接java版本检查未正常返回，已中止；没有将其视作JDK不可用。后续使用已确认JAVA_HOME/绝对路径 |
+| Maven | `D:\develop\apache-maven-3.9.11\bin\mvn.cmd -version`退出0：3.9.11，实际运行JDK17.0.13 |
+| Maven待核实 | 版本命令stderr出现`Access is denied.`，尚未定位来源；N1须用实际编译/测试核实，不声称构建成功 |
+| Docker | 客户端29.8.2，Compose5.5.1；仍无法连接dockerDesktopLinuxEngine，尚不能容器验收 |
+| 原Python工具 | 只用于PDF/文档检查，不作为业务运行前提；新业务主线Java |
+| 项目指令 | 重新检查当前目录及父级AGENTS.md，未找到 |
+
+当前不需要LLM API Key、模型或外部数据库。H2/Flyway/Spring等具体依赖尚未由Maven解析；本机JDK可用不能代替项目编译验证。未安装业务依赖、未启动服务、未发送TCP探测、未推送远程。
+
+新题只写3天内，计时起点未知；不沿用旧4天或把文件元数据当真实收题日期。
+
+## 历史：2026-11-26 / 已撤换的录音题
+
+**以下所有旧记录只描述当时事实，不是当前技术选型、外部依赖或有效需求。** 其中Python主栈、PostgreSQL、LLM配置和旧期限均已退出当前基线。
 
 检查日期：2026-11-26，用户时区 Asia/Shanghai。此记录描述检查时的事实，不能代替后续运行验收。
 

@@ -1,6 +1,6 @@
 # 验证记录
 
-只记录实际执行。业务验收尚未开始；本文不能替代测试输出。
+只记录实际执行。当前业务基线为TCP-Java-v1；2026-11-26的所有记录属于已撤换的录音题历史，不是当前需求或TCP功能通过证据。业务验收尚未开始。
 
 ## 2026-11-26 / S0 需求分析
 
@@ -33,3 +33,21 @@ S0实际提交：`05df708 docs: analyze assignment requirements and environment`
 | 业务测试/容器/迁移/真实LLM | 没有实现；Docker引擎不可用；尚无项目LLM配置 | 全部未执行；43条为规格，不是43个已通过测试 |
 
 S1本地提交在最终暂存检查后执行，实际提交ID以Git日志为准。
+
+## 2026-11-27 / N0 更换试题并改用Java
+
+| 检查 | 方法 | 实际结果 |
+| --- | --- | --- |
+| 初始状态 | git status/log、文件列表 | 干净工作树；05df708/c2b0a62旧题文档历史，无业务实现 |
+| 新PDF | Get-Item/Get-FileHash、PyMuPDF全文、Poppler渲染并查看 | 352,604字节、1页；Y-01～Y-14均由新页提取；渲染提示字体类型警告但页面中文可读，已视觉核对 |
+| 语言纠正 | 用户最新指令 | 改为Java；尚未完成/提交的Python TCP草稿同步替换，不伪造中间完成阶段 |
+| Java工具 | JAVA_HOME绝对路径java/javac -version | 两项退出0，17.0.13；PATH启动器检查被中止，未修改系统环境 |
+| Maven | mvn.cmd -version，子进程限定8秒 | 退出0，3.9.11和JDK17；stderr的Access is denied如实保留为待核实 |
+| Docker | docker info | 无法连接引擎；构建/启动未执行 |
+| 技术依据 | 阅读JDK Socket/InetAddress/线程池、Boot3.5系统要求、H2及Flyway官方文档 | 在DESIGN就近链接；不视作Maven依赖兼容验证 |
+| 文档一致性 | Python标准库核对9份Markdown的编号/链接/代码块、Java主线及源码不存在 | 通过：Y14/G12/TCP-T30编号连续且引用有效；10节学习内容；4个Mermaid图块；图未渲染，不宣称视觉渲染通过 |
+| Git卫生 | git diff --check、git check-ignore --no-index | 通过；target/data/配置/日志/PDF临时文件被忽略；pom/Wrapper/.env.example允许入库 |
+| 暂存检查 | git diff --cached --check及暂存文件清单 | 通过；11个文档/配置变更，无业务源码或运行文件；分支改名codex/tcp-probe-service，旧提交保留 |
+| 业务验证 | 无pom/Java源码/测试 | 30条TCP规格均未执行；无编译/迁移/服务/真实TCP/容器通过记录 |
+
+当前只做需求/设计纠正的本地提交，不修改或删除旧提交。提交ID以实际Git日志为准。

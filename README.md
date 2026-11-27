@@ -1,21 +1,21 @@
-# 录音转写与智能摘要服务
+# 简易 TCP 连接探测服务
 
-项目目标：上传录音后异步完成 Mock ASR 转写和真实 LLM 结构化摘要，提供查询、失败重试与删除 API。
+需求依据已于2026-11-27切换为《悦游-试题.pdf》：HTTP接收探测任务，后台执行TCP连接探测，支持批量、简单限流，并可查询结果。
 
-**当前是需求分析与架构设计阶段，尚未编写业务代码；不能启动服务。** 本文中的后续目录和启动约定均为计划，不代表功能已经实现或验证。
+**当前只完成新试题的需求与设计，尚无业务代码，服务不能启动。** 下面的技术方案、接口和测试均为待实现契约。
 
-- [需求、原文核对与追踪矩阵](docs/REQUIREMENTS.md)
-- [架构、数据表、API、状态机与设计取舍](docs/DESIGN.md)
-- [开发阶段与验收门槛](docs/DEVELOPMENT_PLAN.md)
-- [确定性测试与验收矩阵](docs/TEST_PLAN.md)
-- [设计阶段答辩学习资料](docs/interview/00-requirements-and-design.md)
-- [初始环境检查](docs/ENVIRONMENT.md)
-- [真实验证记录](docs/VALIDATION_LOG.md)
+- [需求、原文与验收追踪](docs/REQUIREMENTS.md)
+- [架构、API、数据模型和设计取舍](docs/DESIGN.md)
+- [阶段计划与交付门槛](docs/DEVELOPMENT_PLAN.md)
+- [30项确定性测试规格](docs/TEST_PLAN.md)
+- [需求变更及旧方案失效范围](docs/REQUIREMENTS_CHANGE.md)
+- [设计模块答辩资料](docs/interview/00-requirements-and-design.md)
+- [环境检查](docs/ENVIRONMENT.md)与[真实验证记录](docs/VALIDATION_LOG.md)
 
-技术路线：Python 3.12、FastAPI、PostgreSQL、SQLAlchemy 2.0、Alembic、asyncio 数据库任务队列、OpenAI 兼容 SDK、Pytest + HTTPX、Docker Compose、本地磁盘存储。
+按用户最新要求使用Java。拟采用Java17、Spring Boot3.5、Spring JDBC、H2文件数据库和Flyway；使用JDK Socket自行实现TCP连接探测。默认单JVM、固定10个后台消费者，配合按目标数扣费的全局令牌桶和持久队列积压上限。JUnit5、Spring Boot Test、Mockito和本地ServerSocket提供确定性验证。
 
-优先交付 PDF 中的全部 P0 功能，再实现用户指定的五项加分功能。暂不开发前端、用户系统、SSE 或公网部署。真实 LLM 仅在测试中替换为确定性测试桩；运行时默认使用真实服务，不在失败时返回假摘要。
+选择H2是为了拉取后不依赖外部数据库即可启动；JDBC显式SQL和固定工作线程便于答辩。Maven管理构建，提供Maven Wrapper；保留Dockerfile和Compose及详细本地步骤。具体依赖版本在初始化阶段解析并固定，主线仅使用Java。
 
-后续阶段会补充可实际执行的一键启动与本地运行步骤、完整 API 调试文件和真实验证记录。当前缺少运行依赖、可连接的 PostgreSQL、已启动的 Docker 引擎以及项目级 LLM 配置。尚未运行数据库迁移、业务测试或真实 LLM Smoke Test。
+旧录音/ASR/LLM业务及其接口不再实施，也不再需要LLM Key。原来两个提交保留用于真实追踪需求更换，不代表本项目做过录音或TCP业务实现。测试、迁移、Compose和真实TCP端到端流程均尚未执行。
 
-仓库仅进行本地阶段提交；远程推送和创建公开仓库需要用户明确授权。
+后续每个模块补充真实代码、自动化测试和答辩资料；远程推送、创建公开仓库仍需用户明确授权。

@@ -5,6 +5,21 @@
 *.pem
 *.key
 
+# Java / Maven / IDE build state
+target/
+*.class
+.m2/
+.classpath
+.project
+.settings/
+
+# Embedded database and application runtime files
+data/
+*.mv.db
+*.trace.db
+*.lock.db
+*.temp.db
+
 # Python and tools
 .venv/
 venv/
