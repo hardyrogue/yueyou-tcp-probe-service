@@ -121,3 +121,11 @@ S1本地提交在最终暂存检查后执行，实际提交ID以Git日志为准�
 - 随后执行`mvnw.cmd -o -Dmaven.repo.local=.m2 -B -ntp verify`：BUILD SUCCESS，72项Surefire与2项Failsafe全部通过，总74项、0失败、0错误、0跳过。原有用户Maven settings.xml标签警告仍存在，本次未修改用户配置。
 - 新增交付说明与README入口，Docker忽略交付附件；压缩包将包含受版本管理的源码、此次JAR及可恢复的真实Git历史，不附带本机缓存、数据库、日志或配置密钥。
 - 包内另提供verification/TEST_RESULTS.md记录产物和解压运行检查；最终压缩文件不进入源码Git历史，避免提交二进制产物。
+
+## 2026-11-30 / 远程仓库交付
+
+- 用户授权创建或推送远程仓库。最初本机缓存凭据被GitHub返回401拒绝；本机Git代理的socks5入口与GCM不兼容，登录命令临时改用已有HTTP代理入口，未修改全局代理配置。
+- 用户在GitHub官方设备登录页完成授权；后续API确认当前账号为hardyrogue，目标仓库不存在。没有记录密码或令牌。
+- 已创建私有仓库https://github.com/hardyrogue/yueyou-tcp-probe-service，设置本地origin并执行普通push -u，未强推或重写历史。
+- 首次远程默认分支codex/tcp-probe-service，GitHub API返回HEAD为4f6db30271b5bee42ea4147f0590406ff5717705，与本地一致。
+- 同步README、DELIVERY及开发计划中的远程交付状态；本阶段业务源码未修改，未重复运行业务测试。本日74项成功结果仍来自前文实际verify运行。

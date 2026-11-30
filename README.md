@@ -4,6 +4,13 @@
 
 技术：Java17、Spring Boot3.5.16、Maven3.9.11（Wrapper）、Spring JDBC、H2文件数据库、Flyway、JUnit5。模块化单体，默认一个JVM；不需要外部数据库、Redis或API Key。
 
+Git仓库：[hardyrogue/yueyou-tcp-probe-service](https://github.com/hardyrogue/yueyou-tcp-probe-service)，默认分支为`codex/tcp-probe-service`。仓库为私有，需要访问权限才能查看或克隆；向招聘方提交链接时需给阅卷者授权访问。
+
+```bash
+git clone https://github.com/hardyrogue/yueyou-tcp-probe-service.git
+cd yueyou-tcp-probe-service
+```
+
 收到作业压缩包后，可先阅读 [交付说明](docs/DELIVERY.md)：包内另附可执行JAR、可恢复的Git历史和本次验证记录。下面的源码与Docker启动方式同样适用。
 
 ## 快速启动：Docker
@@ -163,4 +170,3 @@ Windows用`mvnw.cmd`。test运行单元和进程内集成/故障测试；verify�
 - OS的DNS解析可能不立即响应中断；有界池限制线程与排队，资源饱和会明确报告内部错误。
 - 测量是本机在该时刻的连接结果，不能推出目标宕机或业务健康；未做协议检测和历史数据自动清理。
 - 没有注册/鉴权、前端、定时任务、自动重试、扫描端口范围或公开部署。
-- 远程仓库链接待用户授权推送或建仓库；目前只做本地Git提交。
