@@ -4,9 +4,9 @@
 
 ## GitHub 仓库
 
-仓库链接：[hardyrogue/yueyou-tcp-probe-service](https://github.com/hardyrogue/yueyou-tcp-probe-service)。用户已授权创建并推送，仓库为私有，默认分支为 `codex/tcp-probe-service`，保留完整分阶段提交历史。
+仓库链接：[hardyrogue/yueyou-tcp-probe-service](https://github.com/hardyrogue/yueyou-tcp-probe-service)。用户已授权创建、推送并改为公开，默认分支为 `codex/tcp-probe-service`，保留完整分阶段提交历史。
 
-拥有访问权限后可直接获取源码：
+无需登录即可获取源码：
 
 ```bash
 git clone https://github.com/hardyrogue/yueyou-tcp-probe-service.git
@@ -83,4 +83,4 @@ git -C ../tcp-probe-service-git log --oneline
 
 ## 提交边界
 
-原题要求提交 Git 仓库链接，可提交本文中的 GitHub 地址，并附上作业压缩包。仓库默认私有，阅卷者需要被授予访问权限才能查看和克隆；需由用户提供其 GitHub 账号后再邀请访问，当前未邀请任何外部人员。完整运行和验证方法见 README.md。
+原题要求提交 Git 仓库链接，可直接提交本文中的公开 GitHub 地址，并按需附上作业压缩包。阅卷者无需单独授权即可查看和克隆。仓库在最初创建时为私有，后已按用户明确要求改为公开；较早压缩包中的私有说明仅代表打包当时状态，最新源码与交付说明以仓库为准。完整运行和验证方法见 README.md。

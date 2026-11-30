@@ -129,3 +129,10 @@ S1本地提交在最终暂存检查后执行，实际提交ID以Git日志为准�
 - 已创建私有仓库https://github.com/hardyrogue/yueyou-tcp-probe-service，设置本地origin并执行普通push -u，未强推或重写历史。
 - 首次远程默认分支codex/tcp-probe-service，GitHub API返回HEAD为4f6db30271b5bee42ea4147f0590406ff5717705，与本地一致。
 - 同步README、DELIVERY及开发计划中的远程交付状态；本阶段业务源码未修改，未重复运行业务测试。本日74项成功结果仍来自前文实际verify运行。
+
+## 2026-11-30 / 仓库改为公开
+
+- 用户明确要求“改为公开”。API核对仓库归属hardyrogue及管理员权限后，PATCH更新private=false，返回200；未新建仓库或改写提交历史。
+- 不携带GitHub凭据访问仓库API和网页，均返回200，visibility=public。禁用Git凭据及交互提示后，git ls-remote成功返回c815ec29033992e676c185acfa79aefc7103c2a7，与当时本地HEAD一致。
+- README、交付说明及计划同步公开状态；原私有交付记录按时间保留。较早压缩包不覆盖，以仓库最新文档为准。
+- 本轮只修改交付文档，运行差异检查及远程访问验证，没有重复运行业务测试或容器构建。

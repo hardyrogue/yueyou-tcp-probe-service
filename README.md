@@ -4,7 +4,7 @@
 
 技术：Java17、Spring Boot3.5.16、Maven3.9.11（Wrapper）、Spring JDBC、H2文件数据库、Flyway、JUnit5。模块化单体，默认一个JVM；不需要外部数据库、Redis或API Key。
 
-Git仓库：[hardyrogue/yueyou-tcp-probe-service](https://github.com/hardyrogue/yueyou-tcp-probe-service)，默认分支为`codex/tcp-probe-service`。仓库为私有，需要访问权限才能查看或克隆；向招聘方提交链接时需给阅卷者授权访问。
+Git仓库：[hardyrogue/yueyou-tcp-probe-service](https://github.com/hardyrogue/yueyou-tcp-probe-service)，默认分支为`codex/tcp-probe-service`。仓库已公开，无需登录或单独邀请即可查看、克隆，可直接向招聘方提交此链接。
 
 ```bash
 git clone https://github.com/hardyrogue/yueyou-tcp-probe-service.git
