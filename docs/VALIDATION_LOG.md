@@ -113,3 +113,11 @@ S1本地提交在最终暂存检查后执行，实际提交ID以Git日志为准�
 - 远程Git推送/公开建仓未授权、未执行；仓库链接是外部待授权项，不能标为已提交。
 - 最终文档检查通过：相对链接、Y14/G12/TCP-T30编号、6份模块各10节、交付文件及Surefire/Failsafe XML统计一致；git diff --check通过。Mermaid交付为可渲染源码，未另行宣称导出图片视觉验收。
 - 交付复核将probes.http默认目标对齐推荐Compose环境的tcp-demo，本地Jar如何改为localhost已注明；仅调试示例/文档变更，业务代码与已验证镜像不变，未无意义重复运行测试。
+
+## 2026-11-30 / 作业打包前复核
+
+- 初始工作树干净，当前实现为Java TCP探测服务；没有混入录音/LLM业务。此次不改变业务源码。
+- 首次尝试`mvnw.cmd -o -Dmaven.repo.local=.m2 -B -ntp clean verify`，因本机未缓存maven-clean-plugin 3.4.1而在清理阶段失败；未运行该轮业务测试，没有将其计为成功。
+- 随后执行`mvnw.cmd -o -Dmaven.repo.local=.m2 -B -ntp verify`：BUILD SUCCESS，72项Surefire与2项Failsafe全部通过，总74项、0失败、0错误、0跳过。原有用户Maven settings.xml标签警告仍存在，本次未修改用户配置。
+- 新增交付说明与README入口，Docker忽略交付附件；压缩包将包含受版本管理的源码、此次JAR及可恢复的真实Git历史，不附带本机缓存、数据库、日志或配置密钥。
+- 包内另提供verification/TEST_RESULTS.md记录产物和解压运行检查；最终压缩文件不进入源码Git历史，避免提交二进制产物。

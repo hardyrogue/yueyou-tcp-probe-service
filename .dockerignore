@@ -1,6 +1,10 @@
 .git
 .m2
 target
+dist
+runtime
+history
+verification
 data
 tmp
 logs

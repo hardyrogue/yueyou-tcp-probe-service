@@ -60,3 +60,11 @@ TCP-Java-v1，2026-11-27。N1～N5已完成本地实现、Windows/Linux测试和
 - [x] 每模块十项学习资料、最终docs/INTERVIEW_GUIDE.md，所有源码引用真实有效。
 - [x] 无.env、数据库/WAL文件、运行日志、虚拟环境或凭据入库；完整真实Git历史。
 - [ ] 用户授权后提交Git仓库链接，保证拉取后按README可启动验证。
+
+## 6. 2026-11-30 交付整理
+
+- 新增docs/DELIVERY.md，说明压缩包结构、预构建JAR运行、源码/容器验证、Git bundle恢复及远程仓库链接的提交边界。
+- 本轮重新执行离线Maven verify：72项Surefire和2项Failsafe，共74项，0失败、0错误、0跳过；业务源码未改动。
+- Docker构建上下文额外排除dist/runtime/history/verification，避免交付附件参与源码镜像构建。
+- 交付产物放在已忽略的dist/中；使用受版本管理的文件生成源码快照，额外附JAR、Git bundle、真实测试摘要和SHA-256清单。打包后的实际校验结果随包记录在verification/TEST_RESULTS.md。
+- 仍未创建远程仓库或推送；压缩包和Git bundle不代表已经交付原题要求的远程仓库链接。

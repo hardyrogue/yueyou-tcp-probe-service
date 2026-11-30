@@ -4,6 +4,8 @@
 
 技术：Java17、Spring Boot3.5.16、Maven3.9.11（Wrapper）、Spring JDBC、H2文件数据库、Flyway、JUnit5。模块化单体，默认一个JVM；不需要外部数据库、Redis或API Key。
 
+收到作业压缩包后，可先阅读 [交付说明](docs/DELIVERY.md)：包内另附可执行JAR、可恢复的Git历史和本次验证记录。下面的源码与Docker启动方式同样适用。
+
 ## 快速启动：Docker
 
 需要可用的Docker引擎及Compose。首次构建需下载镜像和Maven依赖；构建会执行完整测试。
